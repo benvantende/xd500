@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- xd500 is dark already: tell dark-mode extensions (Dark Reader) to leave it alone, as in the TASCAM Model Manager -->
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <meta name="xdlib-version" content="20261126.16"><!-- must equal js/version.js -->
+  <title>xd500</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1b1b1f">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logomark" src="icons/icon.svg" alt="" width="26" height="26">
+      <span class="logo">xd<b>500</b></span>
+      <span class="tagline">Korg Minilogue XD Library Manager</span>
+      <span class="version" id="version" data-tip="xd500 version (date of the last change, then its number that day)" data-tip-wide></span>
+      <span class="filename" id="fileName">no library open</span>
+    </div>
+
+    <div class="actions">
+      <div class="synth" id="synth">
+        <button class="btn" id="connectBtn" data-tip="Find the XD over USB" data-tip-left>Connect XD</button>
+        <span class="synth-status" id="synthStatus" hidden></span>
+        <button class="btn icon" id="unitsBtn" hidden data-tip="User oscillators and effects on the XD" aria-label="User oscillators and effects"><span data-icon="cpu"></span></button>
+        <button class="btn icon" id="globalBtn" hidden data-tip="The XD's GLOBAL settings" aria-label="Global settings"><span data-icon="settings"></span></button>
+        <button class="btn icon" id="pullBtn" hidden aria-label="Pull from XD" data-tip="Pull from the XD: read all 500 programs, the favourites and the tunings" data-tip-wide><span data-icon="importFile"></span></button>
+        <button class="btn" id="sendBtn" hidden data-tip="Send to the XD: the slots that differ, favourites and tunings (a backup is made first)" data-tip-wide><span data-icon="exportFile"></span><span class="lbl">Send</span></button>
+      </div>
+      <span class="sep"></span>
+      <div class="presetwrap">
+        <button class="btn icon" id="presetBtn" aria-label="Presets" data-tip="Presets: factory presets and other sound sets from the presets folder next to your backups; their sounds go to the tray" data-tip-wide><span data-icon="library"></span></button>
+        <div class="menu" id="presetMenu" hidden></div>
+      </div>
+      <div class="presetwrap">
+        <button class="btn icon" id="snapBtn" aria-label="Snapshots" data-tip="Snapshots: keep the whole library as it is now under a name, and go back to it later" data-tip-wide><span data-icon="camera"></span></button>
+        <div class="menu" id="snapMenu" hidden></div>
+      </div>
+      <div class="presetwrap">
+        <button class="btn icon" id="backupBtn" aria-label="Backups" data-tip="Backups: the copies xd500 makes by itself before it changes anything (before every Send, and before a Pull over unsent changes). Pick one to go back to it" data-tip-wide><span data-icon="history"></span></button>
+        <div class="menu" id="backupMenu" hidden></div>
+      </div>
+      <label class="btn icon" aria-label="Open" data-tip="Open a library, program, sound pack or user unit (.mnlgxdlib, .mnlgxdprog, .mnlgxdpreset, unit files)" data-tip-wide>
+        <span data-icon="folderOpen"></span>
+        <input type="file" id="fileInput" accept=".mnlgxdlib,.mnlgxdprog,.mnlgxdpreset,.mnlgxdunit,.prlgunit,.ntkdigunit,.syx" multiple hidden>
+      </label>
+      <button class="btn icon primary" id="saveBtn" disabled aria-label="Save" data-tip="Save (Ctrl+S)"><span data-icon="save"></span></button>
+      <button class="btn icon" id="saveAsBtn" disabled aria-label="Save as" data-tip="Save as a new file… (Ctrl+Shift+S)"><span data-icon="saveAs"></span></button>
+      <span class="sep"></span>
+      <button class="btn icon" id="undoBtn" disabled aria-label="Undo" data-tip="Undo (Ctrl+Z)"><span data-icon="undo"></span></button>
+      <button class="btn icon" id="redoBtn" disabled aria-label="Redo" data-tip="Redo (Ctrl+Shift+Z)"><span data-icon="redo"></span></button>
+      <span class="sep"></span>
+      <div class="segmented viewswitch" role="radiogroup" aria-label="What the grid shows">
+        <button type="button" role="radio" id="viewLib" class="seg active" aria-checked="true" data-tip="The library: the working copy you edit" data-tip-wide>Library</button>
+        <button type="button" role="radio" id="viewXd" class="seg" aria-checked="false" data-tip="Pull from the XD first: then this shows what is on it" data-tip-wide>XD</button>
+      </div>
+      <button class="btn icon" id="panelBtn" aria-pressed="false" aria-label="Panel" data-tip="Panel: see the selected program as the XD's front panel, section by section (P). The library becomes a list on the left." data-tip-wide><span data-icon="sliders"></span></button>
+      <input type="search" id="search" placeholder="Search…" aria-label="Search names" autocomplete="off">
+      <span class="sep libonly"></span>
+      <div class="segmented libonly" role="radiogroup" aria-label="Drag mode">
+        <button class="seg active" data-mode="insert" data-tip="Insert: dragging puts programs in between and shifts the others">Insert</button>
+        <button class="seg" data-mode="swap" data-tip="Swap: dragging swaps places with the target">Swap</button>
+      </div>
+      <label class="check toggle libonly" data-tip-right data-tip-wide data-tip="Duplicates: show only programs whose sound appears in more than one slot (marked ≡). Handy for finding copies you can clear."><input type="checkbox" id="dupesOnly">≡</label>
+      <label class="check toggle libonly" data-tip-right data-tip-wide data-tip="Differences: show only the slots where the library and the XD differ (marked •, with the other version's name)."><input type="checkbox" id="diffOnly">•</label>
+    </div>
+  </header>
+
+  <div class="statusbar" id="statusbar" hidden>
+    <span class="status-text" id="statusText"></span>
+    <button class="btn primary" id="statusAction" hidden></button>
+  </div>
+
+  <section class="logcard" id="logCard" hidden>
+    <button type="button" class="loghead" id="logHead" aria-expanded="false" aria-controls="logBody">
+      <span data-icon="info"></span>
+      <span class="logtitle">Log</span>
+      <span class="loglast" id="logLast"></span>
+      <span class="logcount" id="logCount"></span>
+      <span class="logchev" data-icon="chevronDown"></span>
+    </button>
+    <div class="logbody shut" id="logBody">
+     <div class="loginner">
+      <div class="logtools">
+        <span class="muted small" id="logDay"></span>
+        <label class="check small" data-tip="Also show cleared entries and earlier days (kept for two weeks)" data-tip-right data-tip-wide><input type="checkbox" id="logAll"> show all</label>
+        <button type="button" class="btn icon" id="logCopy" data-tip="Copy what's shown as text" data-tip-right aria-label="Copy log"><span data-icon="copy"></span></button>
+        <button type="button" class="btn icon" id="logClear" data-tip="Clear the view. Nothing is deleted: tick 'show all' to see the entries again" data-tip-right data-tip-wide aria-label="Clear the log view"><span data-icon="eraser"></span></button>
+      </div>
+      <ol class="loglist" id="logList"></ol>
+     </div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="bank" id="bank" aria-label="Programs">
+      <div class="xdbanner" id="xdBanner"><div class="xdnote"><span><b>XD</b> as read at <span id="xdWhen"></span>. Read-only: change things in Library and send them.</span> <button type="button" class="btn" id="xdPullAgain">Pull again</button></div></div>
+      <div class="welcome" id="welcome">
+        <div class="welcome-inner">
+          <h1>Drop your minilogue xd backup here</h1>
+          <p>Open a <code>.mnlgxdlib</code> library to arrange all 500 programs.
+             Drop <code>.mnlgxdprog</code> or <code>.mnlgxdpreset</code> files to collect them in the tray,
+             then drag them onto slots.</p>
+          <p class="muted">Or connect your minilogue xd by USB and pull everything straight from the XD. Everything stays in your browser.</p>
+        </div>
+      </div>
+      <ol class="grid" id="grid"></ol>
+    </section>
+
+    <section class="pview" id="pview" hidden aria-label="Panel">
+      <header class="phead">
+        <button type="button" class="btn icon" id="listBtn" aria-label="Narrow or widen the list" data-tip="Make the list narrow" data-tip-left data-tip-wide></button>
+        <span class="pwhere" id="pWhere"></span>
+        <b class="pname" id="pName"></b>
+        <span class="pother" id="pOther" hidden><span id="pOtherText"></span><span class="tipmark" id="pOtherTip" tabindex="0" data-icon="info" data-tip-wide></span></span>
+        <span class="pacts" id="pActs">
+          <span class="psnaps" role="group" aria-label="Snapshots of this sound">
+            <button type="button" class="picon snap" data-snap="0" aria-label="Snapshot 1"><span data-icon="camera"></span><i>1</i></button>
+            <button type="button" class="picon snap" data-snap="1" aria-label="Snapshot 2"><span data-icon="camera"></span><i>2</i></button>
+            <button type="button" class="picon snap" data-snap="2" aria-label="Snapshot 3"><span data-icon="camera"></span><i>3</i></button>
+          </span>
+          <span class="psave">
+            <button type="button" class="picon" id="pSaveBtn" aria-label="Save" data-tip-wide><span data-icon="save"></span></button>
+            <button type="button" class="picon" id="pSaveAsBtn" aria-label="Save to slot" data-tip="Save to slot: put a copy of this sound in another slot of the library (this one stays as it is)" data-tip-wide><span data-icon="saveAs"></span></button>
+          </span>
+          <button type="button" class="btn revertbtn" id="revertBtn" data-tip="Revert: this sound back to how it was before your changes in the Panel (undo brings them back)" data-tip-wide><span data-icon="undo"></span>Revert</button>
+        </span>
+        <button type="button" class="btn icon" id="sideBtn" aria-label="Fold or show the right column" data-tip="Fold the right column away" data-tip-right data-tip-wide></button>
+        <span class="tipmark" tabindex="0" data-icon="info" data-tip-right data-tip-wide data-tip="Turn knobs, click switches, pick from the lists: the sound in the library changes and a connected XD plays it. Knobs and switches on the XD itself change it here too, and choosing a program on the XD selects it here. The buttons at both ends make the list narrow or fold the right column away. Click a section to slide it open; Ctrl- or Shift-click keeps several open; [ and ] step through them. Pick a program in the list or a sound in the tray to see its panel."></span>
+      </header>
+      <p class="muted" id="pEmpty">Select a program in the list, or pick a sound in the tray, to see its panel.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" id="details">
+        <h2>Program</h2>
+        <p class="muted" id="detailsEmpty">Select a program to see its details.</p>
+        <form id="detailsForm" hidden>
+          <div class="slotline"><span id="dSlot"></span>
+            <input id="dName" class="titleedit" maxlength="12" spellcheck="false" autocomplete="off" aria-label="Program name (12 characters)" title="Click to rename (12 characters)">
+            <span id="dFav"></span>
+            <button type="button" class="btn icon lockbtn" id="clearBtn" aria-label="Clear slot" data-tip="Clear this slot" data-tip-right data-tip-wide><span data-icon="eraser"></span></button>
+            <button type="button" class="btn icon lockbtn" id="lockBtn" aria-label="Lock" data-tip="Lock this slot (L)" data-tip-right data-tip-wide></button></div>
+          <p class="error" id="dNameError"></p>
+          <dl class="facts" id="dFacts" hidden></dl>
+          <div class="fold subfold" data-fold="notes">
+            <h2>Programmer · Comment <span class="tipmark" tabindex="0" data-icon="info" data-tip-left data-tip-wide data-tip="Programmer and comment are kept in the library file only (like Korg's Librarian). The XD doesn't store them, so they aren't sent and come back empty from a pull. Save the library to keep them."></span><span class="notesmark" id="notesMark" tabindex="0" data-icon="notes" data-tip-left data-tip-wide></span></h2>
+            <div class="foldbody">
+              <label>Programmer <input id="dProgrammer" autocomplete="off"></label>
+              <label>Comment <textarea id="dComment" rows="3"></textarea></label>
+              <p class="muted small fieldnote" id="dMultiNote" hidden>Whatever you type here is applied to all selected programs. "(mixed)" means they differ; leave it alone to keep each one's own.</p>
+            </div>
+          </div>
+          <div class="row" id="dButtons">
+            <button type="button" class="btn" id="exportBtn" data-tip="Export this program as a .mnlgxdprog file" data-tip-left><span data-icon="download"></span>Export</button>
+            <button type="button" class="btn" id="toTrayBtn" data-tip="Copy this program to the tray"><span data-icon="copy"></span>Copy</button>
+            <button type="button" class="btn icon play" id="playNoteBtn" hidden aria-label="Play a note"></button>
+            <button type="button" class="btn icon play" id="playSeqBtn" hidden aria-label="Play the sequence"></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel fold" data-fold="favourites">
+        <h2>Favourites <span class="tipmark" tabindex="0" data-icon="info" data-tip-left data-tip-wide data-tip="Drag a program onto a favourite to assign it. Click a favourite to select its program. A dot means it differs from the XD; favourites go to the XD with &quot;Send changes&quot;."></span></h2>
+        <div class="foldbody">
+          <div class="favs" id="favs"></div>
+        </div>
+      </section>
+
+      <section class="panel fold" data-fold="tunings">
+        <h2>Tunings <span class="tipmark" tabindex="0" data-icon="info" data-tip-left data-tip-wide data-tip="The XD's 12 microtuning memories: user scales (S1–S6, a pitch for each of the 128 notes) and user octaves (O1–O6, 12 pitches repeated in every octave). A program uses one when its Microtuning setting points to it. &quot;equal&quot; = normal tuning, untouched. They go to the XD with &quot;Send changes&quot;."></span></h2>
+        <div class="foldbody"><div class="favs tunings" id="tunings"></div></div>
+      </section>
+
+      <section class="panel tray-panel fold" data-fold="tray">
+        <h2>Tray <span class="tipmark" tabindex="0" data-icon="info" data-tip-left data-tip-wide data-tip="Dropped program files and sound packs land here. Select several (Shift/Ctrl-click) and drag them onto a slot: onto a free (dashed) slot they fill the free slots from there on and leave used ones alone; onto a used slot they overwrite from there. Sounds from a pack get the pack in their Comment (and its author as Programmer)."></span> <span class="count" id="trayCount"></span>
+          <button class="link" id="clearTray" hidden>clear</button></h2>
+        <div class="foldbody">
+          <ol class="tray" id="tray"></ol>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="dropveil" id="dropveil"><div>Drop to open</div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="update" id="update" role="status" hidden>
+    <span>New version <b id="updateVersion"></b> is available.</span>
+    <button class="btn primary" id="updateReload">Reload</button>
+    <button class="btn" id="updateLater">Later</button>
+  </div>
+
+  <dialog id="pullChoice">
+    <h2>Pull from XD</h2>
+    <p>Read all 500 programs and the favourites from your XD. Nothing on the XD changes.</p>
+    <p class="muted small" id="pullChoiceNote"></p>
+    <div class="row end">
+      <button class="btn" value="cancel" id="pullCancelChoice">Cancel</button>
+      <button class="btn" value="new" id="pullNew">New library</button>
+      <button class="btn primary" value="merge" id="pullMerge">Compare with open library</button>
+    </div>
+  </dialog>
+
+  <dialog id="snapBox">
+    <h2>Take a snapshot</h2>
+    <p>Keeps the whole library as it is now: programs, Programmer and Comment, favourites and tunings.</p>
+    <input type="text" id="snapNameInput" class="textinput" maxlength="80" placeholder="Name, e.g. Before tidying up" autocomplete="off">
+    <div class="row end">
+      <button class="btn" id="snapCancel">Cancel</button>
+      <button class="btn primary" id="snapTake">Take snapshot</button>
+    </div>
+  </dialog>
+
+  <dialog id="slotBox">
+    <h2>Save to slot</h2>
+    <p id="slotBoxText"></p>
+    <div class="slotpick">
+      <label>Name <input type="text" id="slotName" class="textinput" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      <label>Slot <input type="number" id="slotInput" class="textinput" min="1" max="500" step="1"></label>
+    </div>
+    <p class="notice" id="slotNote"></p>
+    <div class="row end">
+      <button class="btn" id="slotCancel">Cancel</button>
+      <button class="btn primary" id="slotGo">Save to slot</button>
+    </div>
+  </dialog>
+
+  <dialog id="pullWarn">
+    <h2>Send or save before pulling?</h2>
+    <p id="pullWarnText"></p>
+    <p class="muted small">Send puts your changes on the XD. Save keeps them in the library file. Pull anyway keeps a copy in before-send/ first, and undo brings them back.</p>
+    <div class="row end">
+      <button class="btn" id="pullWarnCancel">Cancel</button>
+      <button class="btn" id="pullWarnGo">Pull anyway</button>
+      <button class="btn" id="pullWarnSave">Save first</button>
+      <button class="btn primary" id="pullWarnSend">Send first</button>
+    </div>
+  </dialog>
+
+  <dialog id="pullProgress">
+    <h2 id="progressTitle">Pulling from XD…</h2>
+    <div class="bar"><div id="pullBar"></div></div>
+    <p class="pullline"><span id="pullCount">0 / 500</span><span id="pullName"></span></p>
+    <div class="row end"><button class="btn" id="pullStop">Stop</button></div>
+  </dialog>
+
+  <dialog id="folderChoice">
+    <h2>Where should backups go?</h2>
+    <p>Before anything is written to the XD, xd500 backs up what it will overwrite.
+       Choose a folder once (for example <code>xd500-files</code>) and backups are saved in its <code>before-send</code> subfolder by themselves. xd500 keeps the 10 most recent.</p>
+    <div class="row end">
+      <button class="btn" id="folderCancel">Cancel</button>
+      <button class="btn" id="folderDownload">Download instead</button>
+      <button class="btn primary" id="folderPick">Choose folder…</button>
+    </div>
+  </dialog>
+
+  <dialog id="units" class="wide">
+    <h2>User oscillators and effects</h2>
+    <p class="notice" id="unitsStatus">Read from the XD to see what is loaded in its user slots.</p>
+    <div class="bar" id="unitsBarWrap" hidden><div id="unitsBar"></div></div>
+    <div class="unitcols" id="unitCols"></div>
+    <div class="unitsel" id="unitSel" hidden>
+      <div class="unitinfo"><b id="unitSelTitle"></b><span class="muted small" id="unitSelInfo"></span></div>
+      <button class="btn" id="unitLoad" data-tip="Load a unit file (.mnlgxdunit, .prlgunit) or a backed-up .syx into this slot"><span data-icon="exportFile"></span>Load file…</button>
+      <button class="btn" id="unitSave" data-tip="Save this unit as a .syx file"><span data-icon="download"></span>Save</button>
+      <button class="btn" id="unitClear" data-tip="Remove the unit from this slot (it is backed up first)"><span data-icon="eraser"></span>Clear</button>
+    </div>
+    <p class="muted small" id="unitsFile" hidden></p>
+    <input type="file" id="unitFileInput" accept=".mnlgxdunit,.prlgunit,.ntkdigunit,.syx" hidden>
+    <div class="row end">
+      <button class="btn" id="unitsClose">Close</button>
+      <button class="btn" id="unitsStop" hidden>Stop</button>
+      <button class="btn" id="unitsRestore" data-tip="Put the units of a backup (xd-units-….zip) back on the XD"><span data-icon="exportFile"></span>Restore backup…</button>
+      <input type="file" id="unitsRestoreInput" accept=".zip" hidden>
+      <button class="btn" id="unitsBackup" disabled><span data-icon="download"></span>Back up to file</button>
+      <button class="btn primary" id="unitsRead"><span data-icon="importFile"></span>Read from XD</button>
+    </div>
+  </dialog>
+
+  <dialog id="globalBox" class="wide">
+    <h2>Global settings</h2>
+    <p class="notice" id="globalStatus">Reading the XD's global settings…</p>
+    <div class="globalcols" id="globalCols"></div>
+    <div class="row end">
+      <button class="btn" id="globalClose">Close</button>
+      <button class="btn" id="globalUndo" hidden data-tip="Write the settings back as they were before your last write"><span data-icon="undo"></span>Undo last write</button>
+      <button class="btn" id="globalRevert" data-tip="Forget the changes you haven't written yet">Revert</button>
+      <button class="btn" id="globalRead" data-tip="Read the settings from the XD again"><span data-icon="importFile"></span>Read from XD</button>
+      <button class="btn primary" id="globalWrite" disabled><span data-icon="exportFile"></span>Write to XD</button>
+    </div>
+  </dialog>
+
+  <dialog id="restoreBox">
+    <h2 id="restoreTitle"></h2>
+    <p class="muted small" id="restoreNote"></p>
+    <ol class="changes restorelist" id="restoreList"></ol>
+    <label class="check" id="restoreExactRow" hidden><input type="checkbox" id="restoreExact"> Make the XD exactly like this backup (also clear the units that aren't in it)</label>
+    <div class="row end">
+      <button class="btn" id="restoreCancel">Cancel</button>
+      <button class="btn primary" id="restoreGo">Restore</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirmBox">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <p class="muted small" id="confirmNote"></p>
+    <div class="row end">
+      <button class="btn" id="confirmNo">Cancel</button>
+      <button class="btn primary" id="confirmYes">OK</button>
+    </div>
+  </dialog>
+
+  <dialog id="sendConfirm">
+    <h2 id="sendTitle">Send to XD</h2>
+    <p class="backupline" id="sendBackup"></p>
+    <ol class="changes" id="sendList"></ol>
+    <p class="muted small" id="sendNote"></p>
+    <label class="check" id="sendSaveRow" hidden><input type="checkbox" id="sendSave" checked> <span id="sendSaveText">Also save the library file</span></label>
+    <div class="row end">
+      <button class="btn" id="sendCancel">Cancel</button>
+      <button class="btn primary" id="sendGo">Write</button>
+    </div>
+  </dialog>
+</body>
+</html>

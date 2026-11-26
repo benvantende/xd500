@@ -1,0 +1,23 @@
+{
+  "name": "xd500",
+  "short_name": "xd500",
+  "description": "Back up and arrange the programs of a KORG minilogue xd, in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#1b1b1f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/x-korg-minilogue-xd": [".mnlgxdlib", ".mnlgxdprog", ".mnlgxdpreset"]
+      }
+    }
+  ]
+}

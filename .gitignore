@@ -1,0 +1,20 @@
+# Personal and third-party data never goes in this repository:
+# libraries, program and preset files, unit files, backups, snapshots and settings.
+*.mnlgxdlib
+*.mnlgxdprog
+*.mnlgxdpreset
+*.mnlgxdunit
+*.prlgunit
+*.ntkdigunit
+*.syx
+*.zip
+xdlib-settings.json
+xdlib-check-*.txt
+xd500-files/
+before-send/
+snapshots/
+presets/
+units/
+global/
+node_modules/
+.DS_Store
