@@ -100,7 +100,8 @@ const multiShift = (b) => u16(b, [48, 50, 52][b[38]] ?? 48);
 
 // ---------------- controls ----------------
 // knob: value 0..max shown as a pointer; sw: options with the lit one marked; led: on/off; row: a menu setting.
-const knob = (name, value, { max = 1023, show, tip, bipolar = false, at = null } = {}) => ({ k: 'knob', name, value, max, show: show ?? value, tip, bipolar, at });
+// `step`/`fine`: a knob that moves in set steps (in stored units), Shift for the fine ones — the tempo: whole BPM, Shift 0.1.
+const knob = (name, value, { min = 0, max = 1023, step = 0, fine = 1, show, tip, bipolar = false, at = null } = {}) => ({ k: 'knob', name, value, min, max, step, fine, show: show ?? value, tip, bipolar, at });
 const sw = (name, options, index, at = null, tip) => ({ k: 'sw', name, options, index, at, tip });
 const led = (name, on, at = null, tip) => ({ k: 'led', name, on, at, tip });
 const row = (name, show) => ({ k: 'row', name, show });
@@ -131,17 +132,24 @@ const shown = (c) => (c.k === 'knob' ? `${c.show}` : c.k === 'sw' ? c.options[c.
 const sameControl = (a, b) => (a.k === 'knob' ? a.value === b.value : shown(a) === shown(b));
 // `other`: the same control in the other version ({ c, label }) — a control that differs is marked and shows the other value.
 function controlHtml(c, other = null) {
-  const tip = (c.tip ? ` data-tip="${esc(c.tip)}"` : '') + (c.at ? ` data-o="${c.at.o}" data-n="${c.at.n}" data-base="${c.at.base || 0}" data-max="${c.k === 'knob' ? c.max : c.k === 'sw' ? c.options.length - 1 : 1}"` : '');
   const diff = other && !sameControl(c, other.c);
+  // A knob can stand elsewhere and still read the same (PITCH and EG INT have a dead zone around the middle):
+  // it stays marked, but the explanation goes in the tooltip, not under the readout.
+  const sameRead = diff && c.k === 'knob' && shown(c) === shown(other.c);
+  const zone = sameRead && [c.value, other.c.value].every((v) => v >= 492 && v <= 532);
+  const why = sameRead ? `Reads ${shown(c)} in both, but the knob stands at ${c.value} here and at ${other.c.value} ${other.label === 'XD' ? 'on the XD' : `in ${other.label}`}.`
+    + (zone ? ` Every position from 492 to 532 gives ${shown(c)}, so it sounds the same.` : ' The difference is too small to show.') : '';
+  const tipText = [c.tip, why].filter(Boolean).join(' ');
+  const tip = (tipText ? ` data-tip="${esc(tipText)}"` : '') + (c.at ? ` data-o="${c.at.o}" data-n="${c.at.n}" data-base="${c.at.base || 0}" ${c.k === 'knob' && c.min ? ` data-min="${c.min}"` : ''}${c.k === 'knob' && c.step ? ` data-step="${c.step}" data-fine="${c.fine}"` : ''} data-max="${c.k === 'knob' ? c.max : c.k === 'sw' ? c.options.length - 1 : 1}"` : '');
   const d = diff ? ' diff' : '';
   const was = diff ? `<span class="cother">${esc(other.label)} ${esc(shown(other.c))}</span>` : '';
   switch (c.k) {
     case 'knob':
       // The value sits in a small backlit window of fixed size (and the other version's value in it, when it differs),
       // so nothing moves while a knob is turned.
-      return `<div class="ctl knobctl${d}"${tip}><span class="cname">${esc(c.name)}</span>${knobSvg(c.value, c.max, c.bipolar)}<span class="cval readout"><b>${esc(c.show)}</b><small${diff ? ' class="on"' : ''}>${diff ? `${esc(other.label)} ${esc(shown(other.c))}` : ''}</small></span></div>`;
+      return `<div class="ctl knobctl${d}"${tip}><span class="cname">${esc(c.name)}</span>${knobSvg(c.value - c.min, c.max - c.min, c.bipolar)}<span class="cval readout"><b>${esc(c.show)}</b><small${diff && !sameRead ? ' class="on"' : ''}>${diff && !sameRead ? `${esc(other.label)} ${esc(shown(other.c))}` : ''}</small></span></div>`;
     case 'sw':
-      return `<div class="ctl swctl${d}"${tip}><span class="cname">${esc(c.name)}</span><ul class="opts">${c.options.map((o, i) =>
+      return `<div class="ctl swctl${c.h ? ' h' : ''}${d}"${tip}><span class="cname">${esc(c.name)}</span><ul class="opts">${c.options.map((o, i) =>
         `<li class="${i === c.index ? 'lit' : ''}${diff && i === other.c.index ? ' was' : ''}" data-i="${i}"><i></i>${esc(o)}</li>`).join('')}</ul>${was}</div>`;
     case 'led':
       return `<div class="ctl ledctl ${c.on ? 'lit' : ''}${d}"${tip}><span class="cname">${esc(c.name)}</span><i></i><span class="cval">${c.on ? 'ON' : 'OFF'}</span>${was}</div>`;
@@ -177,19 +185,22 @@ function sections(b) {
       id: 'voice', title: 'Voice',
       summary: `${VOICE[vm] ?? '?'} · ${voiceDepth(b)}`,
       groups: [
-        group('Master', [
-          sw('OCTAVE', ['−2', '−1', '0', '+1', '+2'], b[16], { o: 16, n: 1 }),
-          knob('PORTAMENTO', b[17], { max: 127, show: b[17] || 'OFF', at: { o: 17, n: 1 } }),
-        ]),
+        // As on the XD, top to bottom: portamento, voice mode depth, the voice mode lever; then the octave (left to right).
         group('Voice mode', [
-          sw('TYPE', ['ARP', 'CHORD', 'UNISON', 'POLY'], vm - 1, { o: 21, n: 1, base: 1 }),
+          knob('PORTAMENTO', b[17], { max: 127, show: b[17] || 'OFF', at: { o: 17, n: 1 } }),
           knob('DEPTH', u16(b, 19), { show: voiceDepth(b), at: { o: 19, n: 2 } }),
-        ]),
+          sw('TYPE', ['ARP', 'CHORD', 'UNISON', 'POLY'], vm - 1, { o: 21, n: 1, base: 1 }),
+        ], 'stack'),
+        // The XD's MASTER column: (volume, not in a program), tempo, octave. The tempo is the sequencer's.
+        group('Master', [
+          ...(seqOk ? [knob('TEMPO', u16(b, 164), { min: 100, max: 3000, step: 10, fine: 1, show: `${u16(b, 164) / 10} BPM`, at: { o: 164, n: 2 } })] : []),
+          { ...sw('OCTAVE', ['−2', '−1', '0', '+1', '+2'], b[16], { o: 16, n: 1 }), h: true },
+        ], 'stack'),
         // The arpeggiator's gate and rate (TABLE 2, 1022–1023; note S4). They matter when the voice mode is ARP.
         group('Arpeggiator', [
           rowStep('ARP gate', `${Math.round((b[1022] * 100) / 72)}%`, { o: 1022, min: 0, max: 72, big: 9 }),
           rowSel('ARP rate', listOf(ARP_RATES), b[1023], 1023),
-        ], vm === 1 ? 'mgroup' : 'mgroup dim'),
+        ], vm === 1 ? 'mgroup compact' : 'mgroup compact dim'),
       ],
     },
     {

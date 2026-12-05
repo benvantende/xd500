@@ -6,7 +6,7 @@
   <!-- xd500 is dark already: tell dark-mode extensions (Dark Reader) to leave it alone, as in the TASCAM Model Manager -->
   <meta name="color-scheme" content="dark">
   <meta name="darkreader-lock">
-  <meta name="xdlib-version" content="20261126.16"><!-- must equal js/version.js -->
+  <meta name="xdlib-version" content="20261205.6"><!-- must equal js/version.js -->
   <title>xd500</title>
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -119,7 +119,6 @@
         <button type="button" class="btn icon" id="listBtn" aria-label="Narrow or widen the list" data-tip="Make the list narrow" data-tip-left data-tip-wide></button>
         <span class="pwhere" id="pWhere"></span>
         <b class="pname" id="pName"></b>
-        <span class="pother" id="pOther" hidden><span id="pOtherText"></span><span class="tipmark" id="pOtherTip" tabindex="0" data-icon="info" data-tip-wide></span></span>
         <span class="pacts" id="pActs">
           <span class="psnaps" role="group" aria-label="Snapshots of this sound">
             <button type="button" class="picon snap" data-snap="0" aria-label="Snapshot 1"><span data-icon="camera"></span><i>1</i></button>
@@ -132,8 +131,9 @@
           </span>
           <button type="button" class="btn revertbtn" id="revertBtn" data-tip="Revert: this sound back to how it was before your changes in the Panel (undo brings them back)" data-tip-wide><span data-icon="undo"></span>Revert</button>
         </span>
+        <span class="tipmark" tabindex="0" data-icon="info" data-tip-wide data-tip="Turn knobs, click switches, pick from the lists: the sound in the library changes and a connected XD plays it. Knobs and switches on the XD itself change it here too, and choosing a program on the XD selects it here. The buttons at both ends make the list narrow or fold the right column away. Click a section to slide it open; Ctrl- or Shift-click keeps several open; [ and ] step through them. Pick a program in the list or a sound in the tray to see its panel."></span>
+        <span class="pother" id="pOther" hidden><span id="pOtherText"></span><span class="tipmark" id="pOtherTip" tabindex="0" data-icon="info" data-tip-wide></span></span>
         <button type="button" class="btn icon" id="sideBtn" aria-label="Fold or show the right column" data-tip="Fold the right column away" data-tip-right data-tip-wide></button>
-        <span class="tipmark" tabindex="0" data-icon="info" data-tip-right data-tip-wide data-tip="Turn knobs, click switches, pick from the lists: the sound in the library changes and a connected XD plays it. Knobs and switches on the XD itself change it here too, and choosing a program on the XD selects it here. The buttons at both ends make the list narrow or fold the right column away. Click a section to slide it open; Ctrl- or Shift-click keeps several open; [ and ] step through them. Pick a program in the list or a sound in the tray to see its panel."></span>
       </header>
       <p class="muted" id="pEmpty">Select a program in the list, or pick a sound in the tray, to see its panel.</p>
       <div class="cards" id="cards"></div>

@@ -1,10 +1,12 @@
 # xd500 manual
 
+*Korg Minilogue XD Library Manager · version 20261205.6*
+
 xd500 lets you look after the sounds of your KORG minilogue xd from a web browser: back them up, sort them, edit them and put them back. You don't need to know anything about programming to use it. This manual walks you through it step by step.
 
 In this manual and in xd500 itself, the minilogue xd is simply called **the XD**.
 
-**Contents**
+## Contents
 
 1. [What you need](#1-what-you-need)
 2. [Start xd500](#2-start-xd500)
@@ -161,10 +163,10 @@ Select a program and click the **Panel** button (sliders icon), or press **P**. 
 **Open a section:** click its card. Ctrl- or Shift-click keeps several open. The **[** and **]** keys step through them.
 
 **Change something**
-- **Knobs:** drag up or down. Hold Shift for fine steps. The mouse wheel works too.
-- **Switches:** click the position you want.
+- **Knobs:** drag up or down. Hold Shift for fine steps. The mouse wheel works too. Double-click a knob to put it back where it was before you changed this sound.
+- **Switches:** click the position you want, or use the mouse wheel.
 - **Settings with ◂ ▸:** click the arrows or use the mouse wheel. Shift takes bigger steps.
-- **Lists:** pick a value.
+- **Lists:** pick a value, or use the mouse wheel over the list.
 
 **You hear it right away.** With the XD connected, every change goes straight to the XD, so you hear it while you play. The XD doesn't store it until you Send.
 
@@ -172,11 +174,11 @@ Select a program and click the **Panel** button (sliders icon), or press **P**. 
 
 **Compare with the XD:** when your sound differs from the XD's, the line at the top says "Differs from the XD". Changed controls show the XD's value in amber, and sections with changes get an orange dot.
 
-**The buttons at the top right of the Panel**
+**The buttons next to the sound's name**
 - **Cameras 1–3 (snapshots):** click an empty one to remember the sound as it is now. Click a lit one to go back to it. Shift-click or right-click takes it again; double-click clears it. Handy to compare versions while you edit. They're kept until you close xd500.
 - **Save:** saves your library file. It's red when there's something unsaved.
 - **Save to slot:** puts a copy of this sound in another slot, under a new name. The sound you're editing stays where it is.
-- **Revert:** puts the sound back to how it was before you started editing it.
+- **Revert:** puts the sound back to how it was before you started editing it. It's greyed until you change something.
 
 **More room:** the buttons at both ends of the Panel's top line make the list on the left narrow and fold the right column away.
 
@@ -184,7 +186,7 @@ Select a program and click the **Panel** button (sliders icon), or press **P**. 
 
 Open the **Sequencer** card in the Panel.
 
-- **Sequence:** BPM, steps, resolution, swing and default gate.
+- **Sequence:** BPM, steps, resolution, swing and default gate. The BPM is also the **TEMPO** knob in the Voice card, as on the XD.
 - **Steps:** click a step to edit its notes (note, velocity and gate). The small light on each step turns it on or off.
 - **Motion:** four lanes. Pick a parameter for a lane, switch Enable and Smooth, and draw its values with the mouse.
 - **Play:** starts the sequence on the XD in a loop. The step that sounds lights up. Click again (or press Space or Esc) to stop.
@@ -203,8 +205,8 @@ You can't lose your sounds by accident in xd500. There are several ways back:
 | What | Where | When to use it |
 |---|---|---|
 | **Undo** (Ctrl+Z) | Curved arrow | Any recent change in your library. |
-| **Revert** | Panel, top right | One sound back to how it was before you edited it. |
-| **Panel snapshots 1–3** | Panel, top right | Compare versions of one sound while editing. |
+| **Revert** | Panel, next to the sound's name | One sound back to how it was before you edited it. |
+| **Panel snapshots 1–3** | Panel, next to the sound's name | Compare versions of one sound while editing. |
 | **Snapshots** | Camera, toolbar | A copy of your whole library you take yourself, with a name. Kept in `xd500-files/snapshots/`. |
 | **Backups** | Clock with arrow, toolbar | Made by xd500 itself: before every Send (what the XD held) and before a Pull over unsent changes (your library). Kept in `xd500-files/before-send/`, the 10 most recent. |
 

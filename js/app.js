@@ -612,7 +612,7 @@ function renderPanel() {
     const i = !viewXd && panelTray === null && lib ? selectedIndex() : null;
     const base = i !== null ? editBase.get(i) : null;
     const can = !!base && lib.programs[i] !== base && !sameBytes(base.bin, lib.programs[i].bin);
-    $('revertBtn').classList.toggle('off', !can); // keeps its room, so nothing in the line moves
+    $('revertBtn').classList.toggle('off', !can); // always in view (greyed until there is something to revert)
     $('revertBtn').disabled = !can;
     // Snapshots, Save and Save as work on a library sound (not the XD view, a tray sound or a locked slot)
     const own = i !== null && !isLocked(i);
@@ -1037,6 +1037,8 @@ $('cards').addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const at = atOf(el);
   const max = Number(el.dataset.max);
+  const min = Number(el.dataset.min) || 0;
+  const stepOf = Number(el.dataset.step) || 0, fineOf = Number(el.dataset.fine) || 1;
   const bin = lib.programs[i].bin.slice();
   const start = readControl(bin, at);
   const y0 = e.clientY;
@@ -1044,8 +1046,17 @@ $('cards').addEventListener('pointerdown', (e) => {
   el.setPointerCapture(e.pointerId);
   el.classList.add('turning');
   const move = (ev) => {
-    const speed = ev.shiftKey ? max / 1000 : max / 180; // a full turn in about 180 px, Shift for fine steps
-    const v = Math.max(0, Math.min(max, Math.round(start + (y0 - ev.clientY) * speed)));
+    let v;
+    if (stepOf) {
+      // A stepped knob (the tempo): one step per 3 px, landing on whole steps; Shift for the fine ones.
+      const st = ev.shiftKey ? fineOf : stepOf;
+      const n = Math.round((y0 - ev.clientY) / 3);
+      v = ev.shiftKey ? start + n * st : Math.round(start / st) * st + n * st;
+      v = Math.max(min, Math.min(max, v));
+    } else {
+      const speed = ev.shiftKey ? (max - min) / 1000 : (max - min) / 180; // a full turn in about 180 px, Shift for fine steps
+      v = Math.max(min, Math.min(max, Math.round(start + (y0 - ev.clientY) * speed)));
+    }
     if (v === value) return;
     value = v;
     writeControl(bin, at, v);
@@ -1063,6 +1074,19 @@ $('cards').addEventListener('pointerdown', (e) => {
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
 });
+// Double-click a knob: back to the value this sound had before its first change (as Revert, for one knob).
+$('cards').addEventListener('dblclick', (e) => {
+  const el = e.target.closest('.knobctl[data-o]');
+  if (!el) return;
+  const i = editTarget();
+  if (i === null) return;
+  const at = atOf(el);
+  const base = editBase.get(i);
+  const bin = lib.programs[i].bin.slice();
+  if (!base || readControl(base.bin, at) === readControl(bin, at)) return;
+  writeControl(bin, at, readControl(base.bin, at));
+  applyEdit(i, bin, at.o, false);
+});
 $('cards').addEventListener('wheel', (e) => {
   const el = e.target.closest('.knobctl[data-o]');
   if (!el) return;
@@ -1071,9 +1095,20 @@ $('cards').addEventListener('wheel', (e) => {
   if (i === null) return;
   const at = atOf(el);
   const max = Number(el.dataset.max);
+  const min = Number(el.dataset.min) || 0;
   const bin = lib.programs[i].bin.slice();
-  const step = e.shiftKey ? 1 : Math.max(1, Math.round(max / 64));
-  const v = Math.max(0, Math.min(max, readControl(bin, at) + (e.deltaY < 0 ? step : -step)));
+  const cur = readControl(bin, at);
+  const dir = e.deltaY < 0 ? 1 : -1;
+  let v;
+  if (el.dataset.step) {
+    // A stepped knob (the tempo): to the next whole step, Shift for the fine ones.
+    const st = e.shiftKey ? Number(el.dataset.fine) || 1 : Number(el.dataset.step);
+    v = dir > 0 ? Math.floor(cur / st) * st + st : Math.ceil(cur / st) * st - st;
+  } else {
+    const step = e.shiftKey ? 1 : Math.max(1, Math.round((max - min) / 64));
+    v = cur + dir * step;
+  }
+  v = Math.max(min, Math.min(max, v));
   if (v === readControl(bin, at)) return;
   writeControl(bin, at, v);
   applyEdit(i, bin, at.o, true);
@@ -1218,6 +1253,34 @@ $('cards').addEventListener('wheel', (e) => {
   e.preventDefault();
   nudge(el, e.deltaY < 0 ? 1 : -1, e.shiftKey);
 }, { passive: false });
+// The mouse wheel steps through a list's choices (in the Panel and in Global settings) and moves a switch:
+// wheel up = the next choice down the list, or one position up on a switch (the higher one, as on the XD).
+function wheelSelect(e) {
+  const sel = e.target.closest('select');
+  if (!sel || sel.disabled) return;
+  e.preventDefault();
+  const opts = [...sel.options];
+  let k = sel.selectedIndex;
+  do k += e.deltaY > 0 ? 1 : -1; while (k >= 0 && k < opts.length && opts[k].disabled);
+  if (k < 0 || k >= opts.length) return;
+  sel.selectedIndex = k;
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+$('cards').addEventListener('wheel', (e) => {
+  if (e.target.closest('select')) return wheelSelect(e);
+  const el = e.target.closest('.swctl[data-o]');
+  if (!el) return;
+  e.preventDefault();
+  const i = editTarget();
+  if (i === null) return;
+  const at = atOf(el);
+  const bin = lib.programs[i].bin.slice();
+  const v = bin[at.o] + (e.deltaY < 0 ? 1 : -1);
+  if (v < at.base || v > at.base + Number(el.dataset.max)) return;
+  writeControl(bin, at, v);
+  applyEdit(i, bin, at.o, true);
+}, { passive: false });
+$('globalCols').addEventListener('wheel', (e) => { if (e.target.closest('select.gsel')) wheelSelect(e); }, { passive: false });
 // Choices from a list (effect types, sub types, multi engine select)
 $('cards').addEventListener('change', (e) => {
   const el = e.target.closest('select.psel[data-o]');

@@ -594,7 +594,13 @@ dialog.wide { width: min(980px, 94vw); }
 .knob .track { stroke: #34343d; }
 .knob .amount { stroke: var(--c); }
 .swctl { align-items: flex-start; }
-.opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+/* The highest position on top, as the levers on the XD: SAW over TRI over SQR, POLY over ARP. */
+.opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 3px; }
+/* Controls stacked top to bottom, as the XD's column: portamento, voice mode depth, the voice mode lever. */
+.pgroup.stack .ctls { flex-direction: column; flex-wrap: nowrap; gap: 12px; align-items: center; }
+/* A horizontal switch (OCTAVE), left to right as the XD's LEDs: −2 … +2. */
+.swctl.h .opts { flex-direction: row; gap: 12px; }
+.swctl.h .opts li { flex-direction: column; gap: 4px; }
 .opts li { display: flex; align-items: center; gap: 6px; font: 11px var(--mono); color: var(--muted); }
 .opts i, .ledctl i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #4a4a54; display: inline-block; }
 .opts li.lit { color: var(--text); }
@@ -942,9 +948,13 @@ body.panelmode .libonly { visibility: hidden; } /* keeps their room, so nothing 
 .topbar { flex-direction: column; align-items: stretch; gap: 8px; }
 .topbar .actions { justify-content: flex-start; }
 /* Panel header: snapshots, save, save as and revert for this sound, on the right of the line */
-.phead .pacts { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; align-self: center; }
+/* The buttons, the column button and the info icon follow the name, so they stay close in a wide window. The name
+   gets room for 12 characters (the XD's longest), so the buttons stay put from sound to sound; "Differs from…" comes last. */
+.phead .pwhere { min-width: 9ch; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phead .pname { min-width: 170px; white-space: nowrap; }
+.phead .pacts { margin-left: 8px; display: inline-flex; align-items: center; gap: 4px; align-self: center; }
 .phead .pacts.off { visibility: hidden; }
-#sideBtn { margin-left: 6px; }
+#sideBtn { margin-left: auto; } /* at the far right, next to the right column it folds */
 .phead .psnaps, .phead .psave { display: inline-flex; gap: 2px; padding-right: 8px; margin-right: 4px; border-right: 1px solid var(--line); }
 .phead .picon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
 .phead .picon:hover { background: var(--panel2, rgba(255,255,255,.06)); color: var(--text); }
@@ -955,7 +965,7 @@ body.panelmode .libonly { visibility: hidden; } /* keeps their room, so nothing 
 .phead .snap.current { color: #ffd166; filter: drop-shadow(0 0 4px rgba(255, 200, 80, .8)); }
 #pSaveBtn { color: #565c64; }
 #pSaveBtn.unsaved { color: var(--bad, #e5534b); }
-.phead .revertbtn.off { visibility: hidden; }
+.phead .revertbtn.off { opacity: .35; } /* always in view, so you know it's there; active after a change */
 .phead .pother { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
 .phead .pother .tipmark { margin-left: 4px; }
 .phead .pother, .phead .pother .tipmark { flex: none; }
@@ -1016,3 +1026,12 @@ body.panelmode .libonly { visibility: hidden; } /* keeps their room, so nothing 
 .grow .gsel { width: 132px; box-sizing: border-box; }
 .grow .gstep { width: 132px; justify-content: space-between; }
 .grow .gstep b { flex: 1; text-align: center; font: 600 12px var(--mono); }
+
+/* A settings block that takes only the room it needs (the Voice card's Arpeggiator). */
+/* Each setting's name above its control; the other version's value (when comparing) under it. */
+.pgroup.mgroup.compact .ctls { width: auto; min-width: 0; gap: 8px; }
+.pcard .pgroup.mgroup.compact .mrow.editrow { grid-template-columns: auto; row-gap: 3px; justify-items: start; }
+.pcard .pgroup.mgroup.compact .mrow.editrow > :first-child { grid-column: 1 / -1; grid-row: 1; }
+.pcard .pgroup.mgroup.compact .mrow.editrow > .stepper, .pcard .pgroup.mgroup.compact .mrow.editrow > .psel { grid-column: 1; grid-row: 2; justify-self: start; }
+.pcard .pgroup.mgroup.compact .mrow.editrow > .rowother { grid-column: 1; grid-row: 3; text-align: left; }
+.pcard[data-card="voice"] .pgroup.mgroup.compact .mrow .psel { width: 136px; max-width: none; }

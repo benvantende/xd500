@@ -1,10 +1,14 @@
-# xd500
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="icons/wordmark-dark.png"><img alt="xd500" src="icons/wordmark-light.png" width="200"></picture></h1>
+
+**Korg Minilogue XD Library Manager**
 
 A web-based library manager for the **KORG minilogue xd**. Plain HTML, CSS and JavaScript — no frameworks, no build step, no dependencies. Everything runs in your browser; nothing is uploaded anywhere.
 
 **New here? Read the [manual](MANUAL.md):** a step-by-step guide for XD owners, with a chapter for developers at the end.
 
-## Status: 1.0.0 beta 1
+The brand pictures (`icons/wordmark-*.png`, `icons/lockup-*.png`) are made by `tools/make_logo.py` from `icons/logomark.svg` and the bundled Montserrat.
+
+## Status: 1.0.0 beta 2
 
 xd500 manages and edits the sounds of a KORG minilogue xd ("the XD") from the browser. It is tested on a real XD (firmware 2.10) on Linux with Chromium. Feedback and bug reports are welcome; the Log (copy as text, with Details) is the most useful thing to include.
 
@@ -25,6 +29,8 @@ xd500 manages and edits the sounds of a KORG minilogue xd ("the XD") from the br
 **Panel (sound editor)**
 - All sections of the XD as sliding cards: knobs, switches, menu settings, effects, program settings, sequencer with steps and motion lanes, arpeggiator
 - Edits are heard live on the XD; the XD's own knobs move the screen knobs
+- Laid out like the XD: switches read top to bottom as its levers, the Voice card in its column order, a TEMPO knob
+- Drag or wheel knobs, switches and lists; Shift for fine steps; double-click a knob to put it back
 - Per sound: snapshots 1–3, Revert, Save, Save to slot
 
 Web MIDI needs Chrome/Chromium (or Firefox with its MIDI permission), and the page must run on `localhost` or https. Allow "MIDI devices" when the browser asks. For ▶ to run the XD's sequencer, set its GLOBAL Clock Source to Auto (USB) and En/Rx Transport to On (xd500 can do that for you in Global settings).
@@ -162,6 +168,16 @@ The version is `YYYYMMDD.N`: the date of the change plus a counter that starts a
 | 20261126.14 | Sequencer: "Check the XD" reads Clock Source and En/Rx Transport now (also once by itself when the card opens) |
 | 20261126.15 | **Global settings** (gear icon, when the XD is connected): read, change and write the XD's GLOBAL settings; the previous settings are kept first (xd500-files/global/) and Undo last write puts them back |
 | 20261126.16 | Sequencer: "Play on the XD" wording, with a Global settings… button next to Check the XD |
+| 20261204.1 | Panel: the switches list their positions in the XD's order, highest on top (SAW over TRI over SQR, POLY over ARP) |
+| 20261204.2 | Voice card in the XD's order: portamento, voice mode depth, voice mode; then the octave as a row (−2 … +2), above the arpeggiator |
+| 20261204.3 | Voice mode: portamento, depth and the voice mode switch stacked top to bottom, as on the XD |
+| 20261204.4 | Voice card: Voice mode centred, the octave's numbers under its lights, a narrower Arpeggiator block |
+| 20261205.1 | A knob that reads the same in both versions but stands elsewhere (PITCH or EG INT in their dead zone) shows no second value; its tooltip explains |
+| 20261205.2 | Panel: double-click a knob to put it back to the sound's own value (from before your changes) |
+| 20261205.3 | The mouse wheel steps through lists (Panel, Global settings) and moves switches; Revert is always in view in the Panel header, greyed until you change something |
+| 20261205.4 | Panel header: snapshots, Save, Save to slot and Revert right after the sound's name, with the column button and the info icon (not at the far right of a wide window); "Differs from…" last |
+| 20261205.5 | The fold button back at the far right, next to the right column; Voice card: a TEMPO knob in Master, above the octave (as on the XD) |
+| 20261205.6 | TEMPO knob in whole BPM (wheel: 1 per click, drag: 1 per 3 px), Shift for 0.1 BPM |
 
 ## Test
 
@@ -175,7 +191,8 @@ node test/version.mjs
 
 ## Roadmap
 
-- 1.0.0 beta — the full library, the XD and the Panel, tested on a real XD
+- 1.0.0 beta 1 (26 Nov 2026) — the full library, the XD and the Panel, tested on a real XD
+- 1.0.0 beta 2 (5 Dec 2026) — the Panel laid out like the XD, easier editing, the manual in the house style
 - 1.0.0 — after the beta: fixes from real use, then GitHub Pages
 - later — writing tunings checked on a real XD; Master tune / Transpose in Global settings checked
 
