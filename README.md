@@ -4,7 +4,7 @@
 
 A web-based library manager for the **KORG minilogue xd**. Plain HTML, CSS and JavaScript — no frameworks, no build step, no dependencies. Everything runs in your browser; nothing is uploaded anywhere.
 
-**Open xd500: [benvantende.github.io/xd500](https://benvantende.github.io/xd500/)** (Chrome or Edge; nothing to install).
+**Open xd500: [benvantende.github.io/xd500](https://benvantende.github.io/xd500/)** (a Chromium-based browser such as Chrome, Chromium, Edge, Opera or Vivaldi; nothing to install).
 
 **New here? Read the [manual](MANUAL.md):** a step-by-step guide for XD owners, with a chapter for developers at the end.
 
@@ -35,7 +35,7 @@ xd500 manages and edits the sounds of a KORG minilogue xd ("the XD") from the br
 - Drag or wheel knobs, switches and lists; Shift for fine steps; double-click a knob to put it back
 - Per sound: snapshots 1–3, Revert, Save, Save to slot
 
-Web MIDI needs Chrome/Chromium (or Firefox with its MIDI permission), and the page must run on `localhost` or https. Allow "MIDI devices" when the browser asks. For ▶ to run the XD's sequencer, set its GLOBAL Clock Source to Auto (USB) and En/Rx Transport to On (xd500 can do that for you in Global settings).
+Web MIDI needs a Chromium-based browser (Chrome, Chromium, Edge, Opera, Vivaldi…) or Firefox with its MIDI permission, and the page must run on `localhost` or https. Allow "MIDI devices" when the browser asks. For ▶ to run the XD's sequencer, set its GLOBAL Clock Source to Auto (USB) and En/Rx Transport to On (xd500 can do that for you in Global settings).
 
 ## Not yet checked on a real XD
 
@@ -53,7 +53,7 @@ ES modules and Web MIDI need a web server on localhost (opening `index.html` dir
 
 ## Install as an app (PWA)
 
-With xd500 running (`./serve.sh`), Chrome/Chromium shows an install button in the address bar. Installed, xd500 gets its own window and icon, works without the server (it uses the last files it fetched), and can be set as the app that opens `.mnlgxdlib`, `.mnlgxdprog` and `.mnlgxdpreset` files. While the server runs you always get the newest files.
+With xd500 open (at its web address or with `./serve.sh`), a Chromium-based browser shows an install button in the address bar. Installed, xd500 gets its own window and icon, works without the server (it uses the last files it fetched), and can be set as the app that opens `.mnlgxdlib`, `.mnlgxdprog` and `.mnlgxdpreset` files. While the server runs you always get the newest files.
 
 ## Version
 
