@@ -4,6 +4,8 @@
 
 A web-based library manager for the **KORG minilogue xd**. Plain HTML, CSS and JavaScript — no frameworks, no build step, no dependencies. Everything runs in your browser; nothing is uploaded anywhere.
 
+**Open xd500: [benvantende.github.io/xd500](https://benvantende.github.io/xd500/)** (Chrome or Edge; nothing to install).
+
 **New here? Read the [manual](MANUAL.md):** a step-by-step guide for XD owners, with a chapter for developers at the end.
 
 The brand pictures (`icons/wordmark-*.png`, `icons/lockup-*.png`) are made by `tools/make_logo.py` from `icons/logomark.svg` and the bundled Montserrat.
@@ -178,6 +180,7 @@ The version is `YYYYMMDD.N`: the date of the change plus a counter that starts a
 | 20261205.4 | Panel header: snapshots, Save, Save to slot and Revert right after the sound's name, with the column button and the info icon (not at the far right of a wide window); "Differs from…" last |
 | 20261205.5 | The fold button back at the far right, next to the right column; Voice card: a TEMPO knob in Master, above the octave (as on the XD) |
 | 20261205.6 | TEMPO knob in whole BPM (wheel: 1 per click, drag: 1 per 3 px), Shift for 0.1 BPM |
+| 20261205.7 | The top line shows the release (1.0.0 beta 2); the build number is in its tooltip. Manual: open xd500 at its web address (GitHub Pages) |
 
 ## Test
 
@@ -193,7 +196,8 @@ node test/version.mjs
 
 - 1.0.0 beta 1 (26 Nov 2026) — the full library, the XD and the Panel, tested on a real XD
 - 1.0.0 beta 2 (5 Dec 2026) — the Panel laid out like the XD, easier editing, the manual in the house style
-- 1.0.0 — after the beta: fixes from real use, then GitHub Pages
+- GitHub Pages: [benvantende.github.io/xd500](https://benvantende.github.io/xd500/) (since 5 Dec 2026)
+- 1.0.0 — after the beta: fixes from real use
 - later — writing tunings checked on a real XD; Master tune / Transpose in Global settings checked
 
 ## Files

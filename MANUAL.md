@@ -1,6 +1,6 @@
 # xd500 manual
 
-*Korg Minilogue XD Library Manager · version 20261205.6*
+*Korg Minilogue XD Library Manager · version 1.0.0 beta 2 · build 20261205.7*
 
 xd500 lets you look after the sounds of your KORG minilogue xd from a web browser: back them up, sort them, edit them and put them back. You don't need to know anything about programming to use it. This manual walks you through it step by step.
 
@@ -30,38 +30,46 @@ In this manual and in xd500 itself, the minilogue xd is simply called **the XD**
 - **A KORG minilogue xd** (keyboard or module), connected to your computer with a **USB cable**. Plug it straight into the computer, not into another device such as a groovebox or MIDI hub.
 - **A computer** running Linux, macOS or Windows.
 - **Google Chrome or Chromium** (Microsoft Edge works too). These browsers can talk to the XD over USB. Firefox can as well, but asks extra permission; Safari can't.
-- **Python 3**, only for starting xd500 on your own computer (see below). Linux and macOS usually have it already; on Windows you install it from [python.org](https://www.python.org/downloads/).
+- **Python 3**, only if you'd rather run xd500 from your own computer (see chapter 2). Linux and macOS usually have it already; on Windows you install it from [python.org](https://www.python.org/downloads/).
 
-Nothing you do in xd500 is uploaded anywhere. Everything stays on your computer and your XD.
+Nothing you do in xd500 is uploaded anywhere, also when you open it from its web address. Everything stays on your computer and your XD.
 
 ## 2. Start xd500
 
-### Download
+### Open it
 
-1. On the xd500 GitHub page, click the green **Code** button, then **Download ZIP**.
+Open **[benvantende.github.io/xd500](https://benvantende.github.io/xd500/)** in Chrome or Edge. That's all: there is nothing to download or install.
+
+xd500 runs completely in your browser. Your library, backups and settings stay on your computer; the address only delivers the app itself. After the first visit it also works without an internet connection.
+
+### Install it as an app (optional)
+
+With xd500 open in Chrome, an **install** icon appears at the right of the address bar. Click it, and xd500 gets its own window and icon, like any other program. It then also opens `.mnlgxdlib`, `.mnlgxdprog` and `.mnlgxdpreset` files when you double-click them.
+
+### Or run it from your own computer (optional)
+
+You don't need this, but you can keep your own copy and start it without the web address. It needs Python (see chapter 1).
+
+**Download**
+
+1. On the [xd500 GitHub page](https://github.com/benvantende/xd500), click the green **Code** button, then **Download ZIP**. (Or pick a version under **Releases**.)
 2. Unzip it somewhere you'll find it again, for example in your Documents folder. You get a folder called `xd500`.
 
-### Start it
-
-xd500 runs in your browser, but it needs a tiny local web server to start. That's what Python is for.
-
-**Linux and macOS**
+**Start it on Linux and macOS**
 
 1. Open a terminal in the `xd500` folder. (On most Linux desktops: right-click inside the folder → *Open in Terminal*. On macOS: right-click the folder in Finder → *Services* → *New Terminal at Folder*.)
 2. Type `./serve.sh` and press Enter.
 3. Your browser opens on **http://localhost:8151**. If it doesn't, open that address yourself in Chrome.
 4. Leave the terminal window open while you use xd500. To stop, press **Ctrl+C** in it.
 
-**Windows**
+**Start it on Windows**
 
 1. Open the `xd500` folder in Explorer, click the address bar, type `cmd` and press Enter. A black window opens in that folder.
 2. Type `python -m http.server 8151` and press Enter.
 3. Open **http://localhost:8151** in Chrome or Edge.
 4. Leave the black window open while you use xd500. Close it to stop.
 
-### Install it as an app (optional)
-
-With xd500 open in Chrome, an **install** icon appears at the right of the address bar. Click it, and xd500 gets its own window and icon, like any other program. It then also opens `.mnlgxdlib`, `.mnlgxdprog` and `.mnlgxdpreset` files when you double-click them.
+The web address and your own copy keep separate settings, so stick to one of them.
 
 ### Let it talk to the XD
 

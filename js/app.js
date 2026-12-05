@@ -12,7 +12,7 @@ import {
 } from './units.js';
 import { writeZip, readZip } from './zip.js';
 import { MinilogueXD } from './midi.js';
-import { VERSION } from './version.js';
+import { VERSION, RELEASE } from './version.js';
 import { icon, placeIcons } from './icons.js';
 import {
   folderSupported, rememberedFolder, usableFolder, chooseFolder, writeFile, removeFile, subfolder, tidyBackups, storeValue, loadValue,
@@ -3597,7 +3597,8 @@ readSettings();
 loadValue(XD_KEY).then((v) => { if (v?.programs?.length === SLOTS && !synthKnown) { synthKnown = v; render(); } });
 reopenLibrary();
 autoConnect();
-$('version').textContent = VERSION;
+$('version').textContent = RELEASE;
+$('version').dataset.tip = `xd500 ${RELEASE} · build ${VERSION} (the date of the last change, then its number that day)`;
 document.title = `xd500 ${VERSION}`;
 render();
 
